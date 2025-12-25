@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECT Practice Quiz</title>
+<style>
+    body { font-family: Arial, sans-serif; background: #0d1b2a; color: #fff; text-align: center; }
+    .quiz-container { max-width: 600px; margin: auto; background: #1b263b; padding: 20px; border-radius: 10px; }
+    h1 { color: #e0e1dd; }
+    .progress-bar { width: 100%; background: #415a77; height: 20px; border-radius: 10px; margin-bottom: 15px; }
+    .progress { height: 100%; background: #e63946; width: 0%; border-radius: 10px; }
+    .question { font-size: 18px; margin-bottom: 15px; }
+    .options { list-style: none; padding: 0; }
+    .options li { background: #415a77; margin: 8px 0; padding: 10px; border-radius: 5px; cursor: pointer; }
+    .options li:hover { background: #778da9; }
+    #submit-btn, #next-btn, #show-answers-btn { margin-top: 20px; padding: 10px 20px; background: #e63946; color: #fff; border: none; border-radius: 5px; cursor: pointer; }
+    #submit-btn:hover, #next-btn:hover, #show-answers-btn:hover { background: #d62828; }
+    #feedback { font-size: 18px; margin-top: 10px; }
+    #result { font-size: 20px; margin-top: 20px; }
+    #answers-list { text-align: left; margin-top: 20px; background: #415a77; padding: 15px; border-radius: 10px; }
+    #answers-list h2 { color: #e0e1dd; }
+    #answers-list p { margin: 5px 0; }
+</style>
+</head>
+<body>
+<div class="quiz-container">
+    <h1>Electroconvulsive Therapy (ECT) Quiz</h1>
+    <div class="progress-bar"><div class="progress" id="progress"></div></div>
+    <div id="quiz">
+        <div class="question" id="question"></div>
+        <ul class="options" id="options"></ul>
+        <button id="submit-btn">Submit</button>
+        <button id="next-btn" style="display:none;">Next</button>
+        <div id="feedback"></div>
+    </div>
+    <div id="result"></div>
+    <button id="show-answers-btn" style="display:none;">Show Answers</button>
+    <div id="answers-list" style="display:none;"></div>
+</div>
+
+<script>
+// ✅ جميع الأسئلة مع الإجابة الصحيحة (قبل الترتيب)
+const quizData = [
+    { question: "1. What is the primary definition of ECT?", options: ["Passively observing brain waves", "Induction of a grand mal seizure through electrical current", "A form of talk therapy using mild electrical pulses", "A surgical procedure to remove brain tumors"], answer: 1 },
+    { question: "2. The electrical current in ECT is applied to which area of the brain?", options: ["Occipital area", "Fronto-temporal area", "Parietal area", "Cerebellum"], answer: 1 },
+    { question: "3. What is the standard voltage range used in ECT?", options: ["10–50 volts", "70–125 volts", "150–200 volts", "220–240 volts"], answer: 1 },
+    { question: "4. What is the typical duration of the electrical stimulus in ECT?", options: ["0.1 to 0.5 seconds", "0.7 to 1.5 seconds", "5 to 10 seconds", "1 minute"], answer: 1 },
+    { question: "5. Most patients require an average of how many treatments for a response?", options: ["1–2 treatments", "6–10 treatments", "50–60 treatments", "Continuous daily treatment for a year"], answer: 1 },
+    { question: "6. What is the maximum recommended number of treatments in a single course?", options: ["10", "15", "25", "50"], answer: 2 },
+    { question: "7. How many times per week is ECT usually administered?", options: ["Once a week", "3 times per week", "5 times per week", "Every day"], answer: 1 },
+    { question: "8. Which theory is most credited for explaining how ECT works?", options: ["Social theory", "Behavioral theory", "Biochemical theory", "Psychoanalytic theory"], answer: 2 },
+    { question: "9. ECT is indicated for the treatment of which condition?", options: ["Mild anxiety", "Severe major depression", "Personality disorders", "Academic problems"], answer: 1 },
+    { question: "10. In Schizophrenia, ECT is specifically indicated for which type?", options: ["Simple Schizophrenia", "Acute catatonic schizophrenia", "Residual schizophrenia", "Social phobia"], answer: 1 },
+    { question: "11. What is the only absolute contraindication for ECT?", options: ["Pregnancy", "Increased intracranial pressure", "Asthma", "Bone fractures"], answer: 1 },
+    { question: "12. Why is a recent myocardial infarction a contraindication for ECT?", options: ["It causes skin burns", "It may precipitate another infarction due to arrhythmias", "It causes immediate memory loss", "It prevents the seizure from occurring"], answer: 1 },
+    { question: "13. When should an asthmatic patient not be treated with ECT?", options: ["During the morning hours", "During an acute attack", "If they are taking vitamins", "If they have a skin rash"], answer: 1 },
+    { question: "14. Severe osteoporosis is a contraindication because of the high risk of:", options: ["Infection", "Fractures", "Cardiac arrest", "Vomiting"], answer: 1 },
+    { question: "15. Why is extra care required for pregnant women receiving ECT?", options: ["It causes the mother's hair to fall out", "The seizure may affect the fetus", "It prevents the mother from walking", "It causes severe weight gain"], answer: 1 },
+    { question: "16. The 'epileptic cry' is caused by:", options: ["The patient being afraid", "Sudden contraction of respiratory and abdominal muscles forcing air through the larynx", "The nurse talking to the patient", "The electrical machine making noise"], answer: 1 },
+    { question: "17. In which phase of the convulsion are the eyes opened upward and respiration arrested?", options: ["The cry phase", "The tonic phase", "The clonic phase", "The recovery phase"], answer: 1 },
+    { question: "18. How long does the tonic phase typically last?", options: ["1–2 seconds", "10–15 seconds", "60–90 seconds", "5 minutes"], answer: 1 },
+    { question: "19. Alternating contraction and relaxation of muscles is characteristic of:", options: ["The cry phase", "The tonic phase", "The clonic phase", "The sleep phase"], answer: 2 },
+    { question: "20. Most patients awake after treatment within:", options: ["1 minute", "10 to 15 minutes", "5 hours", "24 hours"], answer: 1 },
+    { question: "21. How long must a patient fast before receiving ECT?", options: ["1 hour", "At least 5–6 hours", "12 hours", "No fasting is required"], answer: 1 },
+    { question: "22. Which of the following must be removed before the procedure?", options: ["All clothing", "Hair clips, pins, and false teeth", "Wristbands", "Eye glasses only"], answer: 1 },
+    { question: "23. Why is a chest X-ray performed before ECT?", options: ["To check for bone fractures", "To indicate the presence of T.B. (Tuberculosis)", "To measure the heart size", "To check for stomach ulcers"], answer: 1 },
+    { question: "24. A urine analysis is requested before ECT to show:", options: ["Blood type", "Kidney function", "Sugar levels", "Pregnancy only"], answer: 1 },
+    { question: "25. What is the purpose of the mouth gag?", options: ["To keep the patient quiet", "To prevent damage to the tongue, teeth, and lips", "To help the patient breathe deeply", "To hold the anesthesia mask"], answer: 1 },
+    { question: "26. Why is Atropine given 30 minutes before treatment?", options: ["To induce sleep", "To reduce cardiac arrhythmia and 'dry secretions'", "To increase muscle strength", "To improve memory"], answer: 1 },
+    { question: "27. Sodium methohexital (Brevital) is used as:", options: ["A muscle relaxant", "A short-acting anesthetic agent", "An antidepressant", "A vitamin supplement"], answer: 1 },
+    { question: "28. Succinylcholine is given to the patient to:", options: ["Induce a seizure", "Prevent muscle contractions (muscle relaxant)", "Increase heart rate", "Stop the anesthesia"], answer: 1 },
+    { question: "29. If the electrodes are dry during application, they can cause:", options: ["A better seizure", "Skin burns", "Short-circuiting", "No effect at all"], answer: 1 },
+    { question: "30. Why is pressure applied to main joints (shoulders, knees) during the seizure?", options: ["To stop the electricity", "To protect the patient from hazards/fractures", "To wake the patient up", "To check for a pulse"], answer: 1 },
+    { question: "31. After treatment, what is the best position for an unconscious patient?", options: ["Supine with no pillow", "Lateral position", "Sitting up in a chair", "Prone (on the stomach)"], answer: 1 },
+    { question: "32. What should the nurse do if the patient is confused after treatment?", options: ["Give more medication", "Reorient the patient to time, place, and person", "Leave them alone in the room", "Call the family to take them home immediately"], answer: 1 },
+    { question: "33. Headache during recovery can be treated with Aspirin, unless the patient has:", options: ["A fever", "A peptic ulcer", "A broken arm", "Diabetes"], answer: 1 },
+    { question: "34. An outpatient is contraindicated from driving for how long after ECT?", options: ["1 hour", "12 hours", "At least 24 hours", "One week"], answer: 2 },
+    { question: "35. What are the most common side effects of ECT?", options: ["Fever and rash", "Headache, confusion, and temporary memory loss", "Permanent deafness", "Increased appetite"], answer: 1 }
+];
+
+let currentQuestion = 0;
+let score = 0;
+let selectedIndex = null;
+let shuffledOptions = [];
+let correctIndexAfterShuffle = null;
+
+const questionEl = document.getElementById("question");
+const optionsEl = document.getElementById("options");
+const submitBtn = document.getElementById("submit-btn");
+const nextBtn = document.getElementById("next-btn");
+const feedbackEl = document.getElementById("feedback");
+const resultEl = document.getElementById("result");
+const progressEl = document.getElementById("progress");
+const showAnswersBtn = document.getElementById("show-answers-btn");
+const answersListEl = document.getElementById("answers-list");
+
+// Shuffle function
+function shuffleArray(array) {
+    return array.map(value => ({ value, sort: Math.random() }))
+                .sort((a, b) => a.sort - b.sort)
+                .map(({ value }) => value);
+}
+
+function loadQuestion() {
+    const q = quizData[currentQuestion];
+    questionEl.textContent = q.question;
+    optionsEl.innerHTML = "";
+    feedbackEl.textContent = "";
+    selectedIndex = null;
+
+    // Shuffle options and find new correct index
+    const originalOptions = q.options.map((opt, i) => ({ text: opt, isCorrect: i === q.answer }));
+    const shuffled = shuffleArray(originalOptions);
+    shuffledOptions = shuffled.map(item => item.text);
+    correctIndexAfterShuffle = shuffled.findIndex(item => item.isCorrect);
+
+    shuffledOptions.forEach((opt, index) => {
+        const li = document.createElement("li");
+        li.textContent = opt;
+        li.onclick = () => {
+            selectedIndex = index;
+            document.querySelectorAll(".options li").forEach(li => li.style.background = "#415a77");
+            li.style.background = "#e63946";
+        };
+        optionsEl.appendChild(li);
+    });
+
+    updateProgress();
+}
+
+function updateProgress() {
+    const percent = ((currentQuestion) / quizData.length) * 100;
+    progressEl.style.width = percent + "%";
+}
+
+submitBtn.onclick = () => {
+    if (selectedIndex === null) {
+        feedbackEl.textContent = "Please select an answer!";
+        return;
+    }
+    if (selectedIndex === correctIndexAfterShuffle) {
+        score++;
+        feedbackEl.textContent = "✅ Correct!";
+        feedbackEl.style.color = "#4CAF50";
+    } else {
+        feedbackEl.textContent = `❌ Wrong! Correct answer: ${shuffledOptions[correctIndexAfterShuffle]}`;
+        feedbackEl.style.color = "#FF0000";
+    }
+    submitBtn.style.display = "none";
+    nextBtn.style.display = "inline-block";
+};
+
+nextBtn.onclick = () => {
+    currentQuestion++;
+    if (currentQuestion < quizData.length) {
+        loadQuestion();
+        submitBtn.style.display = "inline-block";
+        nextBtn.style.display = "none";
+    } else {
+        showResult();
+    }
+};
+
+function showResult() {
+    document.getElementById("quiz").style.display = "none";
+    resultEl.textContent = `Quiz Completed! Your Score: ${score}/${quizData.length}`;
+    showAnswersBtn.style.display = "inline-block";
+}
+
+showAnswersBtn.onclick = () => {
+    answersListEl.style.display = "block";
+    answersListEl.innerHTML = "<h2>Correct Answers:</h2>";
+    quizData.forEach((q, i) => {
+        answersListEl.innerHTML += `<p><strong>Q${i+1}:</strong> ${q.question}<br>✅ Correct Answer: ${q.options[q.answer]}</p>`;
+    });
+};
+
+loadQuestion();
+</script>
+</body>
+</html>
+ 
